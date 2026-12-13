@@ -7,7 +7,6 @@ from django.http import JsonResponse
 
 class LikeArticleView(LoginRequiredMixin, View):
     model = Like
-    context_object_name = "like_obj"
 
     def post(self, request, pk):
         article = get_object_or_404(Article, pk=pk)

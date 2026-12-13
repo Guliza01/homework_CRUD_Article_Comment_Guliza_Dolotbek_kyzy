@@ -8,13 +8,6 @@ class Like(models.Model):
 
     def __str__(self):
         return (f'User: {self.user.username}'
-                f'Article: {self.article.title}'
-                f'Comment: {self.comment.title}')
+                f'Article: {self.article}'
+                f'Comment: {self.comment}')
 
-    @property
-    def article_like_count(self):
-        return self.article_likes.count()
-
-    @property
-    def comment_like_count(self):
-        return self.comment_likes.count()
