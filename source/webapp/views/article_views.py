@@ -1,12 +1,11 @@
 from urllib.parse import urlencode
-
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
-from django.db.models import Q
+from django.db.models import Q, Count, Exists, OuterRef
 from django.urls import reverse, reverse_lazy
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
-
+from django.shortcuts import get_object_or_404
 from webapp.forms import ArticleForm, SimpleSearchForm
-from webapp.models import Article
+from webapp.models import Article, Like
 
 
 class IndexView(ListView):
@@ -40,6 +39,9 @@ class IndexView(ListView):
 
     def get_queryset(self):
         queryset = super().get_queryset()
+        queryset = queryset.annotate(likes_count=Count("article_likes"))
+        user_like = Like.objects.filter(user=self.request.user, article=OuterRef("pk"))
+        queryset = queryset.annotate(liked=Exists(user_like))
         if self.search_value:
             query = (Q(title__icontains=self.search_value) |
                      Q(content__icontains=self.search_value) |
@@ -47,13 +49,23 @@ class IndexView(ListView):
             queryset = queryset.filter(query)
         return queryset
 
+
 class ArticleView(DetailView):
     template_name = 'article/view.html'
     model = Article
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['comments'] = self.object.comments.order_by('-created_at')
+        user = self.request.user
+
+        comments = self.object.comments.annotate(likes_count=Count("comment_likes"))
+        user_like = Like.objects.filter(user=user, comment=OuterRef("pk"))
+        comments = comments.annotate(liked=Exists(user_like))
+        context["comments"] = comments.order_by("-created_at")
+
+        like_articles = Like.objects.filter(article=self.object)
+        context['likes_count'] = like_articles.count()
+        context['liked'] = like_articles.filter(user=user).exists()
         return context
 
 
