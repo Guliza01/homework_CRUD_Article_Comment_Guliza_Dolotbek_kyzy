@@ -23,7 +23,7 @@
                 {% endif %}
                 {% if request.user.is_authenticated %}
                  <a role="button" href="{% url 'webapp:like_article' article.pk %}"
-                   class="text-decoration-none like_button ms-5 {% if liked %} liked {% endif %}" data-method="POST" data-csrf-token = "{{ csrf_token }}">
+                   class="text-decoration-none like_button ms-5 {% if liked %} liked {% endif %}" data-method="{% if liked %}DELETE{% else %}POST{% endif %}" data-csrf-token = "{{ csrf_token }}">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-heart" viewBox="0 0 16 16">
                         <path d="m8 2.748-.717-.737C5.6.281 2.514.878 1.4 3.053c-.523 1.023-.641 2.5.314 4.385.92 1.815 2.834 3.989 6.286 6.357 3.452-2.368 5.365-4.542 6.286-6.357.955-1.886.838-3.362.314-4.385C13.486.878 10.4.28 8.717 2.01zM8 15C-7.333 4.868 3.279-3.04 7.824 1.143q.09.083.176.171a3 3 0 0 1 .176-.17C12.72-3.042 23.333 4.867 8 15"/>
                     </svg>
@@ -57,7 +57,7 @@
                         {% endif %}
                         {% if request.user.is_authenticated %}
                             <a role="button" href="{% url 'webapp:like_comment' comment.pk %}"
-                            class="text-decoration-none like_button ms-5 {% if comment.liked %} liked {% endif %}" data-method="POST" data-csrf-token = "{{ csrf_token }}">
+                            class="text-decoration-none like_button ms-5 {% if comment.liked %} liked {% endif %}" data-method="{% if comment.liked %}DELETE{% else %}POST{% endif %}" data-csrf-token = "{{ csrf_token }}">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-heart" viewBox="0 0 16 16">
                                     <path d="m8 2.748-.717-.737C5.6.281 2.514.878 1.4 3.053c-.523 1.023-.641 2.5.314 4.385.92 1.815 2.834 3.989 6.286 6.357 3.452-2.368 5.365-4.542 6.286-6.357.955-1.886.838-3.362.314-4.385C13.486.878 10.4.28 8.717 2.01zM8 15C-7.333 4.868 3.279-3.04 7.824 1.143q.09.083.176.171a3 3 0 0 1 .176-.17C12.72-3.042 23.333 4.867 8 15"/>
                                 </svg>
