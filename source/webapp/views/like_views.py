@@ -27,13 +27,12 @@ class LikeCommentView(LoginRequiredMixin, View):
     def post(self, request, pk):
         comment = get_object_or_404(Comment, pk=pk)
         like, _ = Like.objects.get_or_create(user=request.user)
-        if like.comment.filter(pk=article.pk).exists():
+        if like.comment.filter(pk=comment.pk).exists():
             like.comment.remove(comment)
         else:
             like.comment.add(comment)
-        comment_likes = Like.objects.filter(comment=comment)
-        likes_count = comment_likes.count()
-        liked = comment_likes.filter(user=request.user).exists()
+        likes_count = Like.objects.filter(comment=comment).count()
+        liked = like.comment.filter(pk=comment.pk).exists()
         return JsonResponse({"likes_count": likes_count, 'liked': liked})
 
 
