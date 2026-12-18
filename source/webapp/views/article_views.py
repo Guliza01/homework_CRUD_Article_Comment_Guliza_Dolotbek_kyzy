@@ -6,6 +6,7 @@ from django.views.generic import ListView, DetailView, CreateView, UpdateView, D
 from django.shortcuts import get_object_or_404
 from webapp.forms import ArticleForm, SimpleSearchForm
 from webapp.models import Article, Like
+from django.views.decorators.csrf import ensure_csrf_cookie
 
 
 class IndexView(ListView):
@@ -40,7 +41,8 @@ class IndexView(ListView):
     def get_queryset(self):
         queryset = super().get_queryset()
         queryset = queryset.annotate(likes_count=Count("article_likes"))
-        user_like = Like.objects.filter(user=self.request.user, article=OuterRef("pk"))
+        user = self.request.user if self.request.user.is_authenticated else None
+        user_like = Like.objects.filter(user=user, article=OuterRef("pk"))
         queryset = queryset.annotate(liked=Exists(user_like))
         if self.search_value:
             query = (Q(title__icontains=self.search_value) |
@@ -56,7 +58,7 @@ class ArticleView(DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        user = self.request.user
+        user = self.request.user if self.request.user.is_authenticated else None
 
         comments = self.object.comments.annotate(likes_count=Count("comment_likes"))
         user_like = Like.objects.filter(user=user, comment=OuterRef("pk"))
@@ -100,3 +102,10 @@ class ArticleDeleteView(PermissionRequiredMixin, DeleteView):
     model = Article
     success_url = reverse_lazy('webapp:article_list')
     permission_required = 'webapp.delete_article'
+
+
+@ensure_csrf_cookie
+def get_token_view(request, *args, **kwargs):
+    if request.method == 'GET':
+        return HttpResponse()
+    return HttpResponseNotAllowed('Only GET request are allowed')
