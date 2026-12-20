@@ -9,7 +9,7 @@ class Article(models.Model):
                                verbose_name="Контент")
     status = models.ForeignKey('webapp.Status', related_name='articles', null=True, on_delete=models.CASCADE,
                                verbose_name='Статус')
-    author = models.ForeignKey(get_user_model(), related_name='articles', on_delete=models.CASCADE,verbose_name='Автор')
+    author = models.ForeignKey(get_user_model(), related_name='articles', on_delete=models.CASCADE, verbose_name='Автор')
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
     updated_at = models.DateTimeField(auto_now=True, verbose_name="Дата обновления")
     tags = models.ManyToManyField('webapp.Tag', related_name='articles', through='webapp.ArticleTag',
