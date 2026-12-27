@@ -3,8 +3,8 @@
 from django.db import migrations
 
 
-def create_profile(apps):
-    Profile = apps.get_model('auth', 'Profile')
+def create_profile(apps, schema_editor):
+    Profile = apps.get_model('accounts', 'Profile')
     User = apps.get_model('auth', 'User')
     for user in User.objects.all():
         Profile.objects.get_or_create(user=user)
