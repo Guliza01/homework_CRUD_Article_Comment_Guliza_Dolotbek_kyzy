@@ -102,10 +102,3 @@ class ArticleDeleteView(PermissionRequiredMixin, DeleteView):
     model = Article
     success_url = reverse_lazy('webapp:article_list')
     permission_required = 'webapp.delete_article'
-
-
-@ensure_csrf_cookie
-def get_token_view(request, *args, **kwargs):
-    if request.method == 'GET':
-        return HttpResponse()
-    return HttpResponseNotAllowed('Only GET request are allowed')
